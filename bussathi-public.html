@@ -1,0 +1,1100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#4b2142" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="BusSathi" />
+    <link rel="icon" href="data:," />
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22BusSathi%20-%20Bus%20Timings%20and%20Fares%22%2C%22short_name%22%3A%22BusSathi%22%2C%22start_url%22%3A%22.%22%2C%22scope%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f6f0e4%22%2C%22theme_color%22%3A%22%234b2142%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%2520viewBox%3D'0%25200%2520100%2520100'%253E%253Crect%2520width%3D'100'%2520height%3D'100'%2520rx%3D'20'%2520fill%3D'%25234b2142'%2F%253E%253Ctext%2520x%3D'50'%2520y%3D'70'%2520font-size%3D'54'%2520text-anchor%3D'middle'%2520fill%3D'%2523d99a55'%2520font-family%3D'Georgia'%253EB%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%22%7D%5D%7D" />
+    <title>BusSathi — Bus Timings &amp; Fares</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #f6f0e4;
+        --surface: #fffaf0;
+        --surface-2: #f1e7d3;
+        --ink: #2e1a2b;
+        --muted: #77636f;
+        --plum: #4b2142;
+        --plum-2: #6d3358;
+        --plum-soft: #efe3ea;
+        --copper: #a8641f;
+        --copper-bright: #c07f35;
+        --line: #dccbb2;
+        --line-soft: #e7dbc6;
+        --ok: #2e6b34;
+        --ok-bg: #e3efe0;
+        --warn: #8a5a00;
+        --warn-bg: #f7ecd2;
+        --bad: #9c2b2b;
+        --bad-bg: #f6e0e0;
+        --shadow: 0 1px 2px rgba(46,26,43,.06), 0 8px 24px rgba(46,26,43,.07);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1c1119;
+          --surface: #2a1a28;
+          --surface-2: #33202f;
+          --ink: #f2e7dc;
+          --muted: #bfa9b6;
+          --plum: #d9a8c8;
+          --plum-2: #e3bcd8;
+          --plum-soft: #3a2436;
+          --copper: #e0a458;
+          --copper-bright: #eab26e;
+          --line: #54384e;
+          --line-soft: #41293d;
+          --ok: #9fd3a4;
+          --ok-bg: #22381f;
+          --warn: #ecc97e;
+          --warn-bg: #3d3016;
+          --bad: #f0a3a3;
+          --bad-bg: #402020;
+          --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      button { font: inherit; cursor: pointer; }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px 48px; }
+
+      /* ---------- Header ---------- */
+      header.masthead {
+        border-bottom: 3px double var(--copper);
+        background: var(--surface);
+        padding: 22px 16px 16px;
+      }
+      .masthead-inner { max-width: 880px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; justify-content: space-between; }
+      .brand h1 {
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-weight: 700; font-size: 2.5rem; line-height: 1; margin: 0; color: var(--plum);
+        letter-spacing: .01em;
+      }
+      .brand h1 .bus-mark { color: var(--copper); }
+      .brand p { margin: 6px 0 0; color: var(--muted); font-size: .92rem; max-width: 46ch; }
+      .lang-switch { display: flex; flex-wrap: wrap; gap: 6px; }
+      .lang-switch button {
+        border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+        border-radius: 999px; padding: 6px 14px; font-size: .85rem; font-weight: 600;
+      }
+      .lang-switch button[aria-pressed="true"] { background: var(--plum); color: var(--surface); border-color: var(--plum); }
+      @media (prefers-color-scheme: dark) { .lang-switch button[aria-pressed="true"] { color: #241222; } }
+
+      /* ---------- Sections & cards ---------- */
+      section { margin-top: 26px; }
+      .sec-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+      .sec-head h2 {
+        font-family: "Cormorant Garamond", Georgia, serif; font-weight: 700;
+        font-size: 1.55rem; margin: 0; color: var(--plum);
+      }
+      .sec-head .rule { flex: 1; border-top: 1px solid var(--line); transform: translateY(-4px); }
+      .card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+        box-shadow: var(--shadow); padding: 18px;
+      }
+      .card + .card { margin-top: 14px; }
+
+      /* ---------- Search ---------- */
+      .search-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: end; }
+      @media (max-width: 560px) { .search-grid { grid-template-columns: 1fr; } .swap-btn { justify-self: center; transform: rotate(90deg); } }
+      label.field { display: block; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+      select, input[type="text"], input[type="number"], input[type="password"], textarea {
+        width: 100%; font: inherit; color: var(--ink); background: var(--bg);
+        border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+      }
+      textarea { min-height: 74px; resize: vertical; }
+      select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+      .swap-btn {
+        border: 1px solid var(--line); background: var(--surface-2); color: var(--plum);
+        border-radius: 999px; width: 42px; height: 42px; font-size: 1.05rem; line-height: 1;
+      }
+      .btn {
+        border: 1px solid var(--plum); background: var(--plum); color: var(--surface);
+        border-radius: 8px; padding: 9px 20px; font-weight: 700;
+      }
+      @media (prefers-color-scheme: dark) { .btn { color: #241222; } }
+      .btn:hover { background: var(--plum-2); border-color: var(--plum-2); }
+      .btn-ghost { background: transparent; color: var(--plum); border: 1px solid var(--line); }
+      .btn-ghost:hover { background: var(--plum-soft); border-color: var(--line); }
+      .btn-copper { background: var(--copper); border-color: var(--copper); color: #fff8ee; }
+      .btn-copper:hover { background: var(--copper-bright); border-color: var(--copper-bright); }
+      .btn-small { padding: 5px 12px; font-size: .85rem; border-radius: 7px; }
+      .search-actions { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+      .form-msg { font-size: .88rem; min-height: 1.2em; }
+      .form-msg.err { color: var(--bad); }
+      .form-msg.ok { color: var(--ok); }
+
+      /* ---------- Chips (favourites / recent) ---------- */
+      .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip {
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 999px; padding: 7px 14px; font-size: .88rem; text-align: left;
+      }
+      .chip:hover { border-color: var(--copper); }
+      .chip .chip-bus { font-weight: 700; color: var(--copper); margin-right: 6px; }
+      .empty-note { color: var(--muted); font-size: .92rem; margin: 0; }
+      .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      @media (max-width: 640px) { .two-col { grid-template-columns: 1fr; } }
+      .mini-head { font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+
+      /* ---------- Route results ---------- */
+      .route-card { border-left: 4px solid var(--copper); }
+      .route-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+      .route-id { display: flex; align-items: center; gap: 12px; min-width: 0; }
+      .bus-num {
+        font-family: "Cormorant Garamond", Georgia, serif; font-weight: 700; font-size: 2rem; line-height: 1;
+        color: var(--plum); white-space: nowrap;
+      }
+      .op-chip { font-size: .75rem; font-weight: 700; letter-spacing: .05em; border: 1px solid var(--copper); color: var(--copper); border-radius: 5px; padding: 3px 8px; white-space: nowrap; }
+      .status-badge { font-size: .78rem; font-weight: 700; border-radius: 999px; padding: 4px 11px; white-space: nowrap; }
+      .status-Running { background: var(--ok-bg); color: var(--ok); }
+      .status-Delayed { background: var(--warn-bg); color: var(--warn); }
+      .status-Suspended { background: var(--bad-bg); color: var(--bad); }
+      .route-path { margin: 10px 0 0; color: var(--muted); font-size: .9rem; }
+      .route-path b { color: var(--ink); font-weight: 600; }
+      .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px 14px; margin-top: 14px; }
+      .meta-item .k { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+      .meta-item .v { font-weight: 600; font-size: 1rem; }
+      .next-bus {
+        margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+        background: var(--plum-soft); border-radius: 8px; padding: 10px 12px; font-size: .95rem;
+      }
+      .next-bus .nb-time { font-weight: 700; color: var(--plum); font-size: 1.05rem; }
+      .route-actions { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+      .fav-btn[aria-pressed="true"] { background: var(--copper); border-color: var(--copper); color: #fff8ee; }
+
+      /* ---------- Timetable ---------- */
+      .tt-panel { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 14px; }
+      .day-toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+      .day-toggle button { border: 0; background: var(--bg); color: var(--ink); padding: 6px 16px; font-weight: 600; font-size: .88rem; }
+      .day-toggle button[aria-pressed="true"] { background: var(--plum); color: var(--surface); }
+      @media (prefers-color-scheme: dark) { .day-toggle button[aria-pressed="true"] { color: #241222; } }
+      .tt-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+      .tt-time { border: 1px solid var(--line-soft); background: var(--bg); border-radius: 6px; padding: 4px 9px; font-size: .85rem; font-variant-numeric: tabular-nums; }
+      .tt-time.next { background: var(--copper); border-color: var(--copper); color: #fff8ee; font-weight: 700; }
+      .tt-time.past { opacity: .42; }
+      .fine-note { font-size: .82rem; color: var(--muted); margin-top: 12px; }
+
+      /* ---------- Fare ---------- */
+      .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 14px; }
+      .seg button { border: 0; background: var(--bg); color: var(--ink); padding: 7px 16px; font-weight: 600; font-size: .9rem; }
+      .seg button[aria-pressed="true"] { background: var(--plum); color: var(--surface); }
+      @media (prefers-color-scheme: dark) { .seg button[aria-pressed="true"] { color: #241222; } }
+      .fare-result { margin-top: 14px; display: none; gap: 14px; flex-wrap: wrap; }
+      .fare-result.show { display: flex; }
+      .fare-figure { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 12px 18px; min-width: 150px; }
+      .fare-figure .k { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+      .fare-figure .v { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.9rem; font-weight: 700; color: var(--plum); line-height: 1.1; }
+      table.slabs { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: .92rem; }
+      table.slabs th, table.slabs td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line-soft); }
+      table.slabs th { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+      /* ---------- Alerts ---------- */
+      .alert-item { display: flex; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line-soft); }
+      .alert-item:last-child { border-bottom: 0; padding-bottom: 2px; }
+      .alert-item:first-child { padding-top: 2px; }
+      .sev-dot { flex: 0 0 auto; width: 11px; height: 11px; border-radius: 50%; margin-top: 6px; }
+      .sev-info { background: var(--copper); }
+      .sev-warning { background: #d99a26; }
+      .sev-disruption { background: var(--bad); }
+      .alert-item h3 { margin: 0; font-size: 1rem; font-weight: 700; }
+      .alert-item p { margin: 3px 0 0; color: var(--muted); font-size: .92rem; }
+      .alert-item .alert-date { font-size: .78rem; color: var(--muted); margin-top: 4px; }
+      .alert-admin-btns { margin-top: 8px; display: flex; gap: 6px; }
+
+      /* ---------- Admin ---------- */
+      .admin-locked, .admin-panel { }
+      .pin-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+      .pin-row .pin-field { max-width: 200px; flex: 1 1 160px; }
+      .admin-form { display: grid; gap: 12px; margin-top: 6px; }
+      .admin-form .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      @media (max-width: 560px) { .admin-form .row2 { grid-template-columns: 1fr; } }
+      .status-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line-soft); }
+      .status-row:last-child { border-bottom: 0; }
+      .status-row .sr-name { font-weight: 600; font-size: .95rem; }
+      .status-row .sr-name span { color: var(--muted); font-weight: 400; font-size: .85rem; }
+      .status-row select { width: auto; min-width: 150px; }
+      .hidden { display: none !important; }
+
+      footer.colophon { margin-top: 34px; border-top: 3px double var(--copper); padding-top: 16px; color: var(--muted); font-size: .88rem; }
+      footer.colophon p { margin: 0 0 8px; }
+      @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+    </style>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="masthead-inner">
+        <div class="brand">
+          <h1>Bus<span class="bus-mark">Sathi</span></h1>
+          <p data-i18n="tagline">Local bus timings &amp; fares for Navi Mumbai and Mumbai.</p>
+        </div>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang="en" aria-pressed="true">English</button>
+          <button type="button" data-lang="hi" aria-pressed="false">हिन्दी</button>
+          <button type="button" data-lang="hinglish" aria-pressed="false">Hinglish</button>
+          <button type="button" data-lang="mr" aria-pressed="false">मराठी</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <!-- Search -->
+      <section aria-labelledby="h-search">
+        <div class="sec-head"><h2 id="h-search" data-i18n="searchRoutes">Find your bus</h2><div class="rule"></div></div>
+        <div class="card">
+          <form id="search-form" novalidate>
+            <div class="search-grid">
+              <div>
+                <label class="field" for="from-stop" data-i18n="fromStop">From</label>
+                <select id="from-stop"></select>
+              </div>
+              <button type="button" class="swap-btn" id="swap-btn" aria-label="Swap stops">⇄</button>
+              <div>
+                <label class="field" for="to-stop" data-i18n="toStop">To</label>
+                <select id="to-stop"></select>
+              </div>
+            </div>
+            <div class="search-actions">
+              <button type="submit" class="btn" data-i18n="searchBtn">Search buses</button>
+              <span class="form-msg" id="search-msg" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+        </div>
+        <div id="results" aria-live="polite"></div>
+      </section>
+
+      <!-- Favourites & recent -->
+      <section aria-labelledby="h-home">
+        <div class="sec-head"><h2 id="h-home" data-i18n="homeTitle">Your corner</h2><div class="rule"></div></div>
+        <div class="two-col">
+          <div class="card">
+            <p class="mini-head" data-i18n="favTitle">Favourite routes</p>
+            <div class="chip-row" id="fav-list"></div>
+            <p class="empty-note" id="fav-empty" data-i18n="noFavs">No favourites yet. Tap ☆ Save on any route to pin it here.</p>
+          </div>
+          <div class="card">
+            <p class="mini-head" data-i18n="recentTitle">Recent searches</p>
+            <div class="chip-row" id="recent-list"></div>
+            <p class="empty-note" id="recent-empty" data-i18n="noRecent">Nothing searched yet.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Fare calculator -->
+      <section aria-labelledby="h-fare">
+        <div class="sec-head"><h2 id="h-fare" data-i18n="fareCalc">Fare calculator</h2><div class="rule"></div></div>
+        <div class="card">
+          <div class="seg" role="group" aria-label="Fare mode">
+            <button type="button" id="fare-mode-stops" aria-pressed="true" data-i18n="byStops">By stops</button>
+            <button type="button" id="fare-mode-route" aria-pressed="false" data-i18n="byRoute">By From / To</button>
+          </div>
+          <form id="fare-form" novalidate>
+            <div id="fare-by-stops">
+              <label class="field" for="fare-stops" data-i18n="numStops">Number of stops travelled</label>
+              <input type="number" id="fare-stops" min="1" max="40" step="1" value="5" style="max-width:180px" />
+            </div>
+            <div id="fare-by-route" class="hidden">
+              <div class="search-grid">
+                <div>
+                  <label class="field" for="fare-from" data-i18n="fromStop">From</label>
+                  <select id="fare-from"></select>
+                </div>
+                <span></span>
+                <div>
+                  <label class="field" for="fare-to" data-i18n="toStop">To</label>
+                  <select id="fare-to"></select>
+                </div>
+              </div>
+            </div>
+            <div class="search-actions">
+              <button type="submit" class="btn btn-copper" data-i18n="calculate">Calculate fare</button>
+              <span class="form-msg" id="fare-msg" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+          <div class="fare-result" id="fare-result">
+            <div class="fare-figure"><div class="k" data-i18n="oneWay">One-way fare</div><div class="v" id="fare-oneway">₹0</div></div>
+            <div class="fare-figure"><div class="k" data-i18n="monthlyPass">Monthly pass (est.)</div><div class="v" id="fare-pass">₹0</div></div>
+            <div class="fare-figure"><div class="k" data-i18n="stopsCount">Stops</div><div class="v" id="fare-stopcount">0</div></div>
+          </div>
+          <p class="fine-note" data-i18n="passNote">Monthly pass is estimated at 40 one-way fares (about two trips a day on working days). Actual pass prices differ by operator.</p>
+          <table class="slabs" aria-label="Fare slabs">
+            <thead><tr><th data-i18n="slabStops">Stops travelled</th><th data-i18n="slabFare">One-way fare</th></tr></thead>
+            <tbody>
+              <tr><td>1 – 2</td><td>₹5</td></tr>
+              <tr><td>3 – 5</td><td>₹10</td></tr>
+              <tr><td>6 – 9</td><td>₹15</td></tr>
+              <tr><td>10 – 13</td><td>₹20</td></tr>
+              <tr><td>14 +</td><td>₹25</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Alerts -->
+      <section aria-labelledby="h-alerts">
+        <div class="sec-head"><h2 id="h-alerts" data-i18n="alertsTitle">Service alerts</h2><div class="rule"></div></div>
+        <div class="card"><div id="alert-list"></div></div>
+      </section>
+
+      <!-- Admin -->
+      <section aria-labelledby="h-admin">
+        <div class="sec-head"><h2 id="h-admin" data-i18n="adminTitle">Depot admin</h2><div class="rule"></div></div>
+        <div class="card">
+          <div id="admin-locked">
+            <p class="empty-note" data-i18n="adminDesc">Admins can post service alerts and update route status. Enter the PIN to unlock.</p>
+            <form id="pin-form" novalidate>
+              <div class="pin-row">
+                <div class="pin-field">
+                  <label class="field" for="pin-input" data-i18n="pinLabel">Admin PIN</label>
+                  <input type="password" id="pin-input" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••" />
+                </div>
+                <button type="submit" class="btn" data-i18n="unlockBtn">Unlock</button>
+              </div>
+              <p class="fine-note" data-i18n="pinHint">Demo PIN: 1234 (public demo — anyone can try the admin panel).</p>
+              <span class="form-msg err" id="pin-msg" role="alert"></span>
+            </form>
+          </div>
+          <div id="admin-panel" class="hidden">
+            <div class="search-actions" style="margin-top:0">
+              <span class="form-msg ok" data-i18n="unlockedMsg">Admin unlocked for this session.</span>
+              <button type="button" class="btn btn-ghost btn-small" id="lock-btn" data-i18n="lockBtn">Lock panel</button>
+            </div>
+            <h3 class="mini-head" style="margin-top:18px" data-i18n="addAlert">Post a service alert</h3>
+            <form id="alert-form" class="admin-form" novalidate>
+              <div>
+                <label class="field" for="alert-title" data-i18n="alertTitleLabel">Alert title</label>
+                <input type="text" id="alert-title" maxlength="90" />
+              </div>
+              <div>
+                <label class="field" for="alert-body" data-i18n="alertBodyLabel">Details</label>
+                <textarea id="alert-body" maxlength="320"></textarea>
+              </div>
+              <div class="row2">
+                <div>
+                  <label class="field" for="alert-sev" data-i18n="severityLabel">Severity</label>
+                  <select id="alert-sev">
+                    <option value="info" data-i18n="sevInfo">Information</option>
+                    <option value="warning" data-i18n="sevWarning">Warning</option>
+                    <option value="disruption" data-i18n="sevDisruption">Disruption</option>
+                  </select>
+                </div>
+                <div style="align-self:end">
+                  <button type="submit" class="btn btn-copper" id="alert-save-btn" data-i18n="saveAlert">Save alert</button>
+                  <button type="button" class="btn btn-ghost hidden" id="alert-cancel-btn" data-i18n="cancelEdit">Cancel edit</button>
+                </div>
+              </div>
+              <span class="form-msg" id="alert-msg" role="status" aria-live="polite"></span>
+            </form>
+            <h3 class="mini-head" style="margin-top:22px" data-i18n="routeStatusTitle">Route status</h3>
+            <div id="status-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="colophon">
+        <p data-i18n="demoNote">BusSathi is a public demo. Timings are indicative schedules, not live tracking — please confirm with NMMT, BEST or MSRTC before you travel.</p>
+        <p data-i18n="storageNote">Everything you save — favourites, recent searches, alerts, language — stays only in this browser (localStorage). Nothing is sent to a server and no personal data is collected.</p>
+      </footer>
+    </div>
+
+    <script>
+      "use strict";
+      /* ================= Data ================= */
+      var STOPS = ["Kharghar Station","Belapur CBD","Vashi Station","Nerul Station","Kopar Khairane","Airoli","Thane Station","Panvel Station","Kalamboli","Taloja","Kamothe","Mansarovar","Sanpada","Turbhe","Ghansoli","Rabale","Digha","Seawoods","Juinagar"];
+      /* perStop = average minutes between consecutive stops; freq = minutes between buses */
+      var ROUTES = [
+        { id:"r50",  num:"50",  op:"NMMT",  first:"05:30", last:"23:00", freq:15, perStop:5, stops:["Kharghar Station","Mansarovar","Kamothe","Kalamboli","Panvel Station"] },
+        { id:"r54",  num:"54",  op:"NMMT",  first:"05:45", last:"22:30", freq:20, perStop:6, stops:["Panvel Station","Kalamboli","Taloja"] },
+        { id:"r46",  num:"46",  op:"NMMT",  first:"05:30", last:"23:00", freq:12, perStop:4, stops:["Belapur CBD","Seawoods","Nerul Station","Sanpada","Vashi Station"] },
+        { id:"r60",  num:"60",  op:"NMMT",  first:"05:30", last:"22:45", freq:15, perStop:4, stops:["Vashi Station","Turbhe","Kopar Khairane","Ghansoli","Rabale","Airoli"] },
+        { id:"r512", num:"512", op:"BEST",  first:"05:40", last:"22:20", freq:18, perStop:5, stops:["Thane Station","Airoli","Rabale","Ghansoli","Kopar Khairane","Turbhe","Vashi Station"] },
+        { id:"r52",  num:"52",  op:"NMMT",  first:"05:30", last:"23:00", freq:14, perStop:5, stops:["Kharghar Station","Belapur CBD","Seawoods","Nerul Station"] },
+        { id:"rMS1", num:"MS-7", op:"MSRTC", first:"06:00", last:"21:30", freq:30, perStop:6, stops:["Panvel Station","Kalamboli","Kharghar Station","Belapur CBD","Nerul Station","Vashi Station","Airoli","Thane Station"] },
+        { id:"r70",  num:"70",  op:"NMMT",  first:"05:50", last:"22:40", freq:16, perStop:4, stops:["Juinagar","Sanpada","Vashi Station","Turbhe","Kopar Khairane"] },
+        { id:"r33",  num:"33",  op:"NMMT",  first:"06:00", last:"22:00", freq:20, perStop:4, stops:["Digha","Airoli","Rabale","Ghansoli"] },
+        { id:"r18",  num:"18",  op:"NMMT",  first:"05:35", last:"22:50", freq:15, perStop:4, stops:["Nerul Station","Juinagar","Sanpada","Turbhe"] },
+        { id:"r505", num:"505", op:"BEST",  first:"05:45", last:"22:30", freq:22, perStop:5, stops:["Thane Station","Airoli","Vashi Station","Sanpada","Nerul Station","Seawoods","Belapur CBD"] }
+      ];
+      var SEED_ALERTS = [
+        { id:"a1", sev:"warning", title:"Route 46 running about 10 minutes late", body:"Heavy traffic near Seawoods is slowing buses between Belapur CBD and Vashi Station this morning. Please leave a little early.", date:"2026-12-11" },
+        { id:"a2", sev:"info", title:"Extra buses on Route 50 for the evening peak", body:"NMMT is running additional Kharghar Station – Panvel Station trips between 5 PM and 8 PM on weekdays.", date:"2026-12-10" },
+        { id:"a3", sev:"disruption", title:"Route MS-7 diverted via Belapur on Sunday", body:"Due to road work near Nerul, MSRTC route MS-7 will skip the Nerul Station stop on Sunday and stop at Belapur CBD instead.", date:"2026-12-09" }
+      ];
+      var ADMIN_PIN = "1234";
+
+      /* ================= i18n ================= */
+      var I18N = {
+        en: {
+          tagline:"Local bus timings & fares for Navi Mumbai and Mumbai.", searchRoutes:"Find your bus", fromStop:"From", toStop:"To", searchBtn:"Search buses",
+          homeTitle:"Your corner", favTitle:"Favourite routes", recentTitle:"Recent searches",
+          noFavs:"No favourites yet. Tap ☆ Save on any route to pin it here.", noRecent:"Nothing searched yet.",
+          fareCalc:"Fare calculator", byStops:"By stops", byRoute:"By From / To", numStops:"Number of stops travelled", calculate:"Calculate fare",
+          oneWay:"One-way fare", monthlyPass:"Monthly pass (est.)", stopsCount:"Stops",
+          passNote:"Monthly pass is estimated at 40 one-way fares (about two trips a day on working days). Actual pass prices differ by operator.",
+          slabStops:"Stops travelled", slabFare:"One-way fare",
+          alertsTitle:"Service alerts", adminTitle:"Depot admin",
+          adminDesc:"Admins can post service alerts and update route status. Enter the PIN to unlock.",
+          pinLabel:"Admin PIN", unlockBtn:"Unlock", pinHint:"Demo PIN: 1234 (public demo — anyone can try the admin panel).",
+          unlockedMsg:"Admin unlocked for this session.", lockBtn:"Lock panel", addAlert:"Post a service alert",
+          alertTitleLabel:"Alert title", alertBodyLabel:"Details", severityLabel:"Severity",
+          sevInfo:"Information", sevWarning:"Warning", sevDisruption:"Disruption",
+          saveAlert:"Save alert", cancelEdit:"Cancel edit", routeStatusTitle:"Route status",
+          demoNote:"BusSathi is a public demo. Timings are indicative schedules, not live tracking — please confirm with NMMT, BEST or MSRTC before you travel.",
+          storageNote:"Everything you save — favourites, recent searches, alerts, language — stays only in this browser (localStorage). Nothing is sent to a server and no personal data is collected.",
+          selectStop:"Select a stop", firstBus:"First bus", lastBus:"Last bus", every:"Every", minShort:"min", journeyTime:"Journey time", fare:"Fare", stopsAway:"stops",
+          viewTimetable:"Timetable", hideTimetable:"Hide timetable", saveFav:"☆ Save", savedFav:"★ Saved", removeFav:"★ Saved",
+          nextBusIn:"Next bus in", nextBusAt:"Next bus", noMoreToday:"No more buses today", firstTomorrow:"First bus tomorrow",
+          today:"Today", tomorrow:"Tomorrow", departsFrom:"Departures from",
+          indicative:"Timetables are indicative. Buses can run early or late — check with the operator for live timings.",
+          statusRunning:"Running", statusDelayed:"Delayed", statusSuspended:"Suspended",
+          editBtn:"Edit", deleteBtn:"Delete", confirmDelete:"Tap delete again to confirm",
+          errSameStop:"From and To cannot be the same stop.", errPickStops:"Please pick both a From and a To stop.",
+          errNoRoute:"No direct bus route found between these stops. Try a nearby stop or change at an interchange.",
+          foundRoutes:"direct route(s) found", errStopsRange:"Enter stops between 1 and 40.",
+          errNoDirectFare:"No direct route between these stops, so a fare cannot be calculated.",
+          errPin:"Wrong PIN. Try again.", errAlertFields:"Please add a title and details for the alert.",
+          savedMsg:"Saved.", rateMsg:"Too many actions in a row — please wait a few seconds and try again.",
+          viaStops:"via", directionTo:"towards"
+        },
+        hi: {
+          tagline:"नवी मुंबई और मुंबई के लिए लोकल बस समय और किराया।", searchRoutes:"अपनी बस खोजें", fromStop:"कहाँ से", toStop:"कहाँ तक", searchBtn:"बस खोजें",
+          homeTitle:"आपका कोना", favTitle:"पसंदीदा रूट", recentTitle:"हाल की खोजें",
+          noFavs:"अभी कोई पसंदीदा रूट नहीं है। किसी रूट पर ☆ सेव दबाकर यहाँ जोड़ें।", noRecent:"अभी कुछ खोजा नहीं गया है।",
+          fareCalc:"किराया कैलकुलेटर", byStops:"स्टॉप की संख्या से", byRoute:"कहाँ से / कहाँ तक से", numStops:"यात्रा किए गए स्टॉप की संख्या", calculate:"किराया निकालें",
+          oneWay:"एक तरफ़ा किराया", monthlyPass:"मासिक पास (अनुमानित)", stopsCount:"स्टॉप",
+          passNote:"मासिक पास का अनुमान 40 एक-तरफ़ा किरायों के बराबर है (कार्यदिवसों में रोज़ लगभग दो यात्राएँ)। असली पास कीमत ऑपरेटर के अनुसार अलग होती है।",
+          slabStops:"यात्रा किए गए स्टॉप", slabFare:"एक तरफ़ा किराया",
+          alertsTitle:"सेवा अलर्ट", adminTitle:"डिपो एडमिन",
+          adminDesc:"एडमिन सेवा अलर्ट पोस्ट कर सकते हैं और रूट की स्थिति बदल सकते हैं। अनलॉक करने के लिए PIN डालें।",
+          pinLabel:"एडमिन PIN", unlockBtn:"अनलॉक करें", pinHint:"डेमो PIN: 1234 (पब्लिक डेमो — कोई भी एडमिन पैनल आज़मा सकता है)।",
+          unlockedMsg:"इस सत्र के लिए एडमिन अनलॉक है।", lockBtn:"पैनल लॉक करें", addAlert:"सेवा अलर्ट पोस्ट करें",
+          alertTitleLabel:"अलर्ट शीर्षक", alertBodyLabel:"विवरण", severityLabel:"गंभीरता",
+          sevInfo:"जानकारी", sevWarning:"चेतावनी", sevDisruption:"बाधा",
+          saveAlert:"अलर्ट सेव करें", cancelEdit:"संपादन रद्द करें", routeStatusTitle:"रूट की स्थिति",
+          demoNote:"BusSathi एक पब्लिक डेमो है। समय indicative शेड्यूल हैं, लाइव ट्रैकिंग नहीं — यात्रा से पहले NMMT, BEST या MSRTC से पुष्टि करें।",
+          storageNote:"आप जो कुछ भी सेव करते हैं — पसंदीदा, हाल की खोजें, अलर्ट, भाषा — वह सिर्फ़ इस ब्राउज़र में रहता है (localStorage)। कुछ भी किसी सर्वर पर नहीं भेजा जाता और कोई निजी डेटा इकट्ठा नहीं होता।",
+          selectStop:"स्टॉप चुनें", firstBus:"पहली बस", lastBus:"आख़िरी बस", every:"हर", minShort:"मिनट", journeyTime:"यात्रा समय", fare:"किराया", stopsAway:"स्टॉप",
+          viewTimetable:"समय-सारणी", hideTimetable:"समय-सारणी छिपाएँ", saveFav:"☆ सेव करें", savedFav:"★ सेव हो गया", removeFav:"★ सेव हो गया",
+          nextBusIn:"अगली बस", nextBusAt:"अगली बस", noMoreToday:"आज और कोई बस नहीं", firstTomorrow:"कल की पहली बस",
+          today:"आज", tomorrow:"कल", departsFrom:"यहाँ से प्रस्थान",
+          indicative:"समय-सारणी indicative है। बसें जल्दी या देर से चल सकती हैं — लाइव समय के लिए ऑपरेटर से जाँचें।",
+          statusRunning:"चल रही है", statusDelayed:"देरी से", statusSuspended:"बंद है",
+          editBtn:"बदलें", deleteBtn:"हटाएँ", confirmDelete:"पुष्टि के लिए फिर से हटाएँ दबाएँ",
+          errSameStop:"कहाँ से और कहाँ तक एक ही स्टॉप नहीं हो सकता।", errPickStops:"कृपया कहाँ से और कहाँ तक दोनों स्टॉप चुनें।",
+          errNoRoute:"इन स्टॉप के बीच कोई सीधा बस रूट नहीं मिला। पास का स्टॉप आज़माएँ या इंटरचेंज पर बदलें।",
+          foundRoutes:"सीधा रूट मिला/मिले", errStopsRange:"1 से 40 के बीच स्टॉप डालें।",
+          errNoDirectFare:"इन स्टॉप के बीच कोई सीधा रूट नहीं है, इसलिए किराया नहीं निकाला जा सकता।",
+          errPin:"गलत PIN। फिर से कोशिश करें।", errAlertFields:"कृपया अलर्ट का शीर्षक और विवरण दोनों डालें।",
+          savedMsg:"सेव हो गया।", rateMsg:"लगातार बहुत ज़्यादा एक्शन — कृपया कुछ सेकंड रुककर फिर कोशिश करें।",
+          viaStops:"वाया", directionTo:"की ओर"
+        },
+        hinglish: {
+          tagline:"Navi Mumbai aur Mumbai ke liye local bus timings aur fare.", searchRoutes:"Apni bus dhundho", fromStop:"Kahan se", toStop:"Kahan tak", searchBtn:"Bus search karo",
+          homeTitle:"Tumhara corner", favTitle:"Favourite routes", recentTitle:"Recent searches",
+          noFavs:"Abhi koi favourite route nahi hai. Kisi route par ☆ Save dabakar yahan pin karo.", noRecent:"Abhi kuch search nahi kiya hai.",
+          fareCalc:"Fare calculator", byStops:"Stops se", byRoute:"From / To se", numStops:"Kitne stops travel kiye", calculate:"Fare calculate karo",
+          oneWay:"One-way fare", monthlyPass:"Monthly pass (estimate)", stopsCount:"Stops",
+          passNote:"Monthly pass ka estimate 40 one-way fares ke barabar hai (working days par roz lagbhag do trips). Asli pass price operator ke hisaab se alag hoti hai.",
+          slabStops:"Stops travelled", slabFare:"One-way fare",
+          alertsTitle:"Service alerts", adminTitle:"Depot admin",
+          adminDesc:"Admin service alerts post kar sakta hai aur route status update kar sakta hai. Unlock karne ke liye PIN dalo.",
+          pinLabel:"Admin PIN", unlockBtn:"Unlock karo", pinHint:"Demo PIN: 1234 (public demo — koi bhi admin panel try kar sakta hai).",
+          unlockedMsg:"Is session ke liye admin unlock hai.", lockBtn:"Panel lock karo", addAlert:"Service alert post karo",
+          alertTitleLabel:"Alert title", alertBodyLabel:"Details", severityLabel:"Severity",
+          sevInfo:"Information", sevWarning:"Warning", sevDisruption:"Disruption",
+          saveAlert:"Alert save karo", cancelEdit:"Edit cancel karo", routeStatusTitle:"Route status",
+          demoNote:"BusSathi ek public demo hai. Timings indicative schedules hain, live tracking nahi — travel se pehle NMMT, BEST ya MSRTC se confirm kar lo.",
+          storageNote:"Jo kuch bhi tum save karte ho — favourites, recent searches, alerts, language — woh sirf is browser mein rehta hai (localStorage). Kuch bhi server par nahi jata aur koi personal data collect nahi hota.",
+          selectStop:"Stop select karo", firstBus:"Pehli bus", lastBus:"Last bus", every:"Har", minShort:"min", journeyTime:"Journey time", fare:"Fare", stopsAway:"stops",
+          viewTimetable:"Timetable", hideTimetable:"Timetable hide karo", saveFav:"☆ Save", savedFav:"★ Saved", removeFav:"★ Saved",
+          nextBusIn:"Agli bus", nextBusAt:"Agli bus", noMoreToday:"Aaj aur koi bus nahi", firstTomorrow:"Kal ki pehli bus",
+          today:"Aaj", tomorrow:"Kal", departsFrom:"Yahan se departures",
+          indicative:"Timetables indicative hain. Buses jaldi ya late chal sakti hain — live timings ke liye operator se check karo.",
+          statusRunning:"Running", statusDelayed:"Delayed", statusSuspended:"Suspended",
+          editBtn:"Edit", deleteBtn:"Delete", confirmDelete:"Confirm karne ke liye delete phir se dabao",
+          errSameStop:"From aur To ek hi stop nahi ho sakte.", errPickStops:"Please From aur To dono stops select karo.",
+          errNoRoute:"In stops ke beech koi direct bus route nahi mila. Paas wala stop try karo ya interchange par bus badlo.",
+          foundRoutes:"direct route(s) mile", errStopsRange:"1 se 40 ke beech stops dalo.",
+          errNoDirectFare:"In stops ke beech koi direct route nahi hai, isliye fare calculate nahi ho sakta.",
+          errPin:"Galat PIN. Phir se try karo.", errAlertFields:"Please alert ka title aur details dono dalo.",
+          savedMsg:"Save ho gaya.", rateMsg:"Lagatar bahut zyada actions — please kuch seconds ruko aur phir try karo.",
+          viaStops:"via", directionTo:"ki taraf"
+        },
+        mr: {
+          tagline:"नवी मुंबई आणि मुंबईसाठी लोकल बस वेळा आणि भाडे.", searchRoutes:"तुमची बस शोधा", fromStop:"कुठून", toStop:"कुठपर्यंत", searchBtn:"बस शोधा",
+          homeTitle:"तुमचा कोपरा", favTitle:"आवडते मार्ग", recentTitle:"अलीकडील शोध",
+          noFavs:"अजून आवडते मार्ग नाहीत. कोणत्याही मार्गावर ☆ जतन करा दाबून येथे जोडा.", noRecent:"अजून काही शोधलेले नाही.",
+          fareCalc:"भाडे गणक", byStops:"थांब्यांनुसार", byRoute:"कुठून / कुठपर्यंत नुसार", numStops:"प्रवास केलेल्या थांब्यांची संख्या", calculate:"भाडे मोजा",
+          oneWay:"एकमार्गी भाडे", monthlyPass:"मासिक पास (अंदाजे)", stopsCount:"थांबे",
+          passNote:"मासिक पासचा अंदाज 40 एकमार्गी भाड्यांइतका आहे (कामाच्या दिवशी रोज सुमारे दोन फेऱ्या). खरे पास दर ऑपरेटरनुसार वेगळे असतात.",
+          slabStops:"प्रवास केलेले थांबे", slabFare:"एकमार्गी भाडे",
+          alertsTitle:"सेवा सूचना", adminTitle:"डेपो अॅडमिन",
+          adminDesc:"अॅडमिन सेवा सूचना पोस्ट करू शकतात आणि मार्गाची स्थिती बदलू शकतात. अनलॉक करण्यासाठी PIN टाका.",
+          pinLabel:"अॅडमिन PIN", unlockBtn:"अनलॉक करा", pinHint:"डेमो PIN: 1234 (सार्वजनिक डेमो — कोणीही अॅडमिन पॅनेल वापरून पाहू शकतो).",
+          unlockedMsg:"या सत्रासाठी अॅडमिन अनलॉक आहे.", lockBtn:"पॅनेल लॉक करा", addAlert:"सेवा सूचना पोस्ट करा",
+          alertTitleLabel:"सूचना शीर्षक", alertBodyLabel:"तपशील", severityLabel:"तीव्रता",
+          sevInfo:"माहिती", sevWarning:"इशारा", sevDisruption:"अडथळा",
+          saveAlert:"सूचना जतन करा", cancelEdit:"संपादन रद्द करा", routeStatusTitle:"मार्गाची स्थिती",
+          demoNote:"BusSathi हा सार्वजनिक डेमो आहे. वेळा सूचक वेळापत्रक आहेत, थेट ट्रॅकिंग नाही — प्रवासापूर्वी NMMT, BEST किंवा MSRTC कडे खात्री करा.",
+          storageNote:"तुम्ही जतन केलेले सर्व — आवडते, अलीकडील शोध, सूचना, भाषा — फक्त या ब्राउझरमध्येच राहते (localStorage). काहीही सर्व्हरवर पाठवले जात नाही आणि कोणताही वैयक्तिक डेटा गोळा होत नाही.",
+          selectStop:"थांबा निवडा", firstBus:"पहिली बस", lastBus:"शेवटची बस", every:"दर", minShort:"मिनिटे", journeyTime:"प्रवास वेळ", fare:"भाडे", stopsAway:"थांबे",
+          viewTimetable:"वेळापत्रक", hideTimetable:"वेळापत्रक लपवा", saveFav:"☆ जतन करा", savedFav:"★ जतन झाले", removeFav:"★ जतन झाले",
+          nextBusIn:"पुढील बस", nextBusAt:"पुढील बस", noMoreToday:"आज आणखी बस नाही", firstTomorrow:"उद्याची पहिली बस",
+          today:"आज", tomorrow:"उद्या", departsFrom:"येथून निघणाऱ्या बसेस",
+          indicative:"वेळापत्रक सूचक आहे. बसेस लवकर किंवा उशिरा धावू शकतात — थेट वेळांसाठी ऑपरेटरकडे तपासा.",
+          statusRunning:"सुरू आहे", statusDelayed:"उशीर आहे", statusSuspended:"बंद आहे",
+          editBtn:"बदला", deleteBtn:"काढा", confirmDelete:"खात्रीसाठी पुन्हा काढा दाबा",
+          errSameStop:"कुठून आणि कुठपर्यंत एकच थांबा असू शकत नाही.", errPickStops:"कृपया कुठून आणि कुठपर्यंत दोन्ही थांबे निवडा.",
+          errNoRoute:"या थांब्यांमध्ये थेट बस मार्ग सापडला नाही. जवळचा थांबा वापरून पहा किंवा इंटरचेंजवर बदला.",
+          foundRoutes:"थेट मार्ग सापडला/सापडले", errStopsRange:"1 ते 40 दरम्यान थांबे टाका.",
+          errNoDirectFare:"या थांब्यांमध्ये थेट मार्ग नाही, त्यामुळे भाडे मोजता येत नाही.",
+          errPin:"चुकीचा PIN. पुन्हा प्रयत्न करा.", errAlertFields:"कृपया सूचनेचे शीर्षक आणि तपशील दोन्ही टाका.",
+          savedMsg:"जतन झाले.", rateMsg:"एकापाठोपाठ खूप कृती — कृपया काही सेकंद थांबून पुन्हा प्रयत्न करा.",
+          viaStops:"मार्गे", directionTo:"कडे"
+        }
+      };
+
+      /* ================= State (localStorage) ================= */
+      var LS = { lang:"bussathi_lang", favs:"bussathi_favs", recent:"bussathi_recent", alerts:"bussathi_alerts", status:"bussathi_status" };
+      function lsGet(key, fallback) {
+        try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+      }
+      function lsSet(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* storage unavailable — page still works in-memory */ }
+      }
+      var lang = lsGet(LS.lang, "en");
+      if (!I18N[lang]) lang = "en";
+      var favs = lsGet(LS.favs, []);
+      var recent = lsGet(LS.recent, []);
+      var alerts = lsGet(LS.alerts, null);
+      if (!Array.isArray(alerts)) { alerts = SEED_ALERTS.slice(); lsSet(LS.alerts, alerts); }
+      var statusMap = lsGet(LS.status, {});
+      var adminUnlocked = false;
+      try { adminUnlocked = sessionStorage.getItem("bussathi_admin") === "1"; } catch (e) {}
+      var lastSearch = null;       /* {from,to} currently displayed */
+      var editingAlertId = null;
+      var pendingDeleteId = null;
+
+      function t(key) { return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key; }
+      function routeStatus(route) { return statusMap[route.id] || "Running"; }
+      function statusLabel(s) { return t("status" + s); }
+
+      /* ================= Helpers ================= */
+      function $(id) { return document.getElementById(id); }
+      function el(tag, cls, text) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text != null) e.textContent = text;
+        return e;
+      }
+      function cleanText(s, maxLen) {
+        if (typeof s !== "string") return "";
+        return s.replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim().slice(0, maxLen);
+      }
+      /* Simple rate limiter: max 12 actions in any 10-second window */
+      var actionTimes = [];
+      function rateOk() {
+        var now = Date.now();
+        actionTimes = actionTimes.filter(function (ts) { return now - ts < 10000; });
+        if (actionTimes.length >= 12) return false;
+        actionTimes.push(now);
+        return true;
+      }
+      function toMin(hhmm) { var p = hhmm.split(":"); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10); }
+      function toHHMM(mins) {
+        mins = ((mins % 1440) + 1440) % 1440;
+        var h = Math.floor(mins / 60), m = mins % 60;
+        return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+      }
+      function fareForStops(n) {
+        if (n <= 2) return 5;
+        if (n <= 5) return 10;
+        if (n <= 9) return 15;
+        if (n <= 13) return 20;
+        return 25;
+      }
+      function routeById(id) { for (var i = 0; i < ROUTES.length; i++) if (ROUTES[i].id === id) return ROUTES[i]; return null; }
+      /* All routes serving from->to, with travel details */
+      function findRoutes(from, to) {
+        var out = [];
+        ROUTES.forEach(function (r) {
+          var fi = r.stops.indexOf(from), ti = r.stops.indexOf(to);
+          if (fi === -1 || ti === -1 || fi === ti) return;
+          var dirStops = fi < ti ? r.stops.slice(fi, ti + 1) : r.stops.slice(ti, fi + 1).reverse();
+          var hops = Math.abs(ti - fi);
+          out.push({
+            route: r, from: from, to: to, dirStops: dirStops, hops: hops,
+            journey: hops * r.perStop, fare: fareForStops(hops),
+            offsetFromOrigin: (fi < ti ? fi : r.stops.length - 1 - fi) * r.perStop
+          });
+        });
+        out.sort(function (a, b) { return a.journey - b.journey; });
+        return out;
+      }
+      /* Departure minutes at the boarding stop for one service day */
+      function departuresAt(match) {
+        var r = match.route;
+        var start = toMin(r.first) + match.offsetFromOrigin;
+        var end = toMin(r.last) + match.offsetFromOrigin;
+        var list = [];
+        for (var m = start; m <= end; m += r.freq) list.push(m);
+        return list;
+      }
+      function nextDeparture(match) {
+        var now = new Date();
+        var nowMin = now.getHours() * 60 + now.getMinutes();
+        var deps = departuresAt(match);
+        for (var i = 0; i < deps.length; i++) if (deps[i] >= nowMin) return { mins: deps[i], inMin: deps[i] - nowMin, tomorrow: false };
+        return { mins: deps[0], inMin: null, tomorrow: true };
+      }
+      function isFav(routeId, from, to) {
+        return favs.some(function (f) { return f.routeId === routeId && f.from === from && f.to === to; });
+      }
+
+      /* ================= Stop selects ================= */
+      function fillStops(sel, keepValue) {
+        var cur = keepValue ? sel.value : "";
+        sel.innerHTML = "";
+        var ph = document.createElement("option");
+        ph.value = ""; ph.textContent = t("selectStop");
+        sel.appendChild(ph);
+        STOPS.forEach(function (s) {
+          var o = document.createElement("option");
+          o.value = s; o.textContent = s;
+          sel.appendChild(o);
+        });
+        if (cur && STOPS.indexOf(cur) !== -1) sel.value = cur;
+      }
+
+      /* ================= Rendering: results ================= */
+      function renderResults(matches, from, to) {
+        var box = $("results");
+        box.innerHTML = "";
+        if (!matches.length) {
+          var c = el("div", "card");
+          c.style.marginTop = "14px";
+          c.appendChild(el("p", "empty-note", t("errNoRoute")));
+          box.appendChild(c);
+          return;
+        }
+        var head = el("p", "fine-note", matches.length + " " + t("foundRoutes") + " · " + from + " → " + to);
+        head.style.margin = "16px 2px 0";
+        box.appendChild(head);
+        matches.forEach(function (m) { box.appendChild(routeCard(m)); });
+      }
+      function routeCard(m) {
+        var r = m.route, st = routeStatus(r);
+        var card = el("article", "card route-card");
+        card.style.marginTop = "12px";
+
+        var top = el("div", "route-top");
+        var idWrap = el("div", "route-id");
+        idWrap.appendChild(el("span", "bus-num", r.num));
+        idWrap.appendChild(el("span", "op-chip", r.op));
+        top.appendChild(idWrap);
+        var badge = el("span", "status-badge status-" + st, statusLabel(st));
+        top.appendChild(badge);
+        card.appendChild(top);
+
+        var path = el("p", "route-path");
+        var b1 = el("b", null, m.from);
+        path.appendChild(b1);
+        path.appendChild(document.createTextNode(" → "));
+        path.appendChild(el("b", null, m.to));
+        if (m.dirStops.length > 2) {
+          path.appendChild(document.createTextNode(" · " + t("viaStops") + " " + m.dirStops.slice(1, -1).join(", ")));
+        }
+        card.appendChild(path);
+
+        var grid = el("div", "meta-grid");
+        [
+          [t("firstBus"), toHHMM(toMin(r.first) + m.offsetFromOrigin)],
+          [t("lastBus"), toHHMM(toMin(r.last) + m.offsetFromOrigin)],
+          [t("every"), r.freq + " " + t("minShort")],
+          [t("journeyTime"), m.journey + " " + t("minShort")],
+          [t("stopsAway"), String(m.hops)],
+          [t("fare"), "₹" + m.fare]
+        ].forEach(function (pair) {
+          var item = el("div", "meta-item");
+          item.appendChild(el("div", "k", pair[0]));
+          item.appendChild(el("div", "v", pair[1]));
+          grid.appendChild(item);
+        });
+        card.appendChild(grid);
+
+        var nb = el("div", "next-bus");
+        nb.setAttribute("data-nextbus", r.id);
+        fillNextBus(nb, m, st);
+        card.appendChild(nb);
+
+        var actions = el("div", "route-actions");
+        var favBtn = el("button", "btn btn-ghost btn-small fav-btn", isFav(r.id, m.from, m.to) ? t("savedFav") : t("saveFav"));
+        favBtn.type = "button";
+        favBtn.setAttribute("aria-pressed", isFav(r.id, m.from, m.to) ? "true" : "false");
+        favBtn.addEventListener("click", function () { toggleFav(r.id, m.from, m.to); });
+        actions.appendChild(favBtn);
+        var ttBtn = el("button", "btn btn-ghost btn-small", t("viewTimetable"));
+        ttBtn.type = "button";
+        var panel = null;
+        ttBtn.addEventListener("click", function () {
+          if (panel) { panel.remove(); panel = null; ttBtn.textContent = t("viewTimetable"); return; }
+          panel = timetablePanel(m);
+          card.appendChild(panel);
+          ttBtn.textContent = t("hideTimetable");
+        });
+        actions.appendChild(ttBtn);
+        card.appendChild(actions);
+        return card;
+      }
+      function fillNextBus(node, m, st) {
+        node.innerHTML = "";
+        if (st === "Suspended") {
+          node.appendChild(el("span", null, "⛔ " + statusLabel(st)));
+          return;
+        }
+        var nd = nextDeparture(m);
+        var label = el("span", null, t("nextBusAt") + ": ");
+        var time = el("span", "nb-time", toHHMM(nd.mins));
+        node.appendChild(label);
+        node.appendChild(time);
+        if (nd.tomorrow) {
+          node.appendChild(el("span", null, " · " + t("noMoreToday") + " — " + t("firstTomorrow").toLowerCase()));
+        } else {
+          node.appendChild(el("span", null, " · " + t("nextBusIn") + " " + nd.inMin + " " + t("minShort")));
+        }
+      }
+      function timetablePanel(m) {
+        var panel = el("div", "tt-panel");
+        var day = "today";
+        var headRow = el("div");
+        headRow.style.display = "flex"; headRow.style.flexWrap = "wrap"; headRow.style.gap = "10px"; headRow.style.alignItems = "center"; headRow.style.justifyContent = "space-between";
+        headRow.appendChild(el("strong", null, t("departsFrom") + " " + m.from));
+        var toggle = el("div", "day-toggle");
+        var bToday = el("button", null, t("today")); bToday.type = "button"; bToday.setAttribute("aria-pressed", "true");
+        var bTom = el("button", null, t("tomorrow")); bTom.type = "button"; bTom.setAttribute("aria-pressed", "false");
+        toggle.appendChild(bToday); toggle.appendChild(bTom);
+        headRow.appendChild(toggle);
+        panel.appendChild(headRow);
+        var grid = el("div", "tt-grid");
+        panel.appendChild(grid);
+        panel.appendChild(el("p", "fine-note", t("indicative")));
+        function draw() {
+          grid.innerHTML = "";
+          var deps = departuresAt(m);
+          var now = new Date(); var nowMin = now.getHours() * 60 + now.getMinutes();
+          var nextIdx = -1;
+          if (day === "today") { for (var i = 0; i < deps.length; i++) if (deps[i] >= nowMin) { nextIdx = i; break; } }
+          else nextIdx = 0;
+          deps.forEach(function (d, i) {
+            var cls = "tt-time";
+            if (i === nextIdx) cls += " next";
+            else if (day === "today" && d < nowMin) cls += " past";
+            grid.appendChild(el("span", cls, toHHMM(d)));
+          });
+          bToday.setAttribute("aria-pressed", day === "today" ? "true" : "false");
+          bTom.setAttribute("aria-pressed", day === "tomorrow" ? "true" : "false");
+        }
+        bToday.addEventListener("click", function () { day = "today"; draw(); });
+        bTom.addEventListener("click", function () { day = "tomorrow"; draw(); });
+        draw();
+        return panel;
+      }
+
+      /* ================= Favourites & recent ================= */
+      function renderHome() {
+        var fl = $("fav-list"); fl.innerHTML = "";
+        $("fav-empty").style.display = favs.length ? "none" : "";
+        favs.forEach(function (f) {
+          var r = routeById(f.routeId); if (!r) return;
+          var chip = el("button", "chip");
+          chip.type = "button";
+          var bn = el("span", "chip-bus", r.num);
+          chip.appendChild(bn);
+          chip.appendChild(document.createTextNode(f.from + " → " + f.to));
+          chip.addEventListener("click", function () { runSearch(f.from, f.to); });
+          fl.appendChild(chip);
+        });
+        var rl = $("recent-list"); rl.innerHTML = "";
+        $("recent-empty").style.display = recent.length ? "none" : "";
+        recent.forEach(function (rc) {
+          var chip = el("button", "chip", rc.from + " → " + rc.to);
+          chip.type = "button";
+          chip.addEventListener("click", function () { runSearch(rc.from, rc.to); });
+          rl.appendChild(chip);
+        });
+      }
+      function toggleFav(routeId, from, to) {
+        if (isFav(routeId, from, to)) {
+          favs = favs.filter(function (f) { return !(f.routeId === routeId && f.from === from && f.to === to); });
+        } else {
+          favs.push({ routeId: routeId, from: from, to: to });
+        }
+        lsSet(LS.favs, favs);
+        renderHome();
+        if (lastSearch) renderResults(findRoutes(lastSearch.from, lastSearch.to), lastSearch.from, lastSearch.to);
+      }
+
+      /* ================= Alerts ================= */
+      function renderAlerts() {
+        var list = $("alert-list");
+        list.innerHTML = "";
+        if (!alerts.length) { list.appendChild(el("p", "empty-note", "—")); return; }
+        alerts.forEach(function (a) {
+          var item = el("div", "alert-item");
+          item.appendChild(el("span", "sev-dot sev-" + a.sev));
+          var body = el("div");
+          body.appendChild(el("h3", null, a.title));
+          body.appendChild(el("p", null, a.body));
+          if (a.date) body.appendChild(el("div", "alert-date", a.date));
+          if (adminUnlocked) {
+            var btns = el("div", "alert-admin-btns");
+            var eb = el("button", "btn btn-ghost btn-small", t("editBtn")); eb.type = "button";
+            eb.addEventListener("click", function () { startEditAlert(a.id); });
+            var db = el("button", "btn btn-ghost btn-small", pendingDeleteId === a.id ? t("confirmDelete") : t("deleteBtn")); db.type = "button";
+            db.addEventListener("click", function () {
+              if (pendingDeleteId === a.id) {
+                alerts = alerts.filter(function (x) { return x.id !== a.id; });
+                pendingDeleteId = null;
+                lsSet(LS.alerts, alerts);
+                renderAlerts();
+              } else { pendingDeleteId = a.id; renderAlerts(); }
+            });
+            btns.appendChild(eb); btns.appendChild(db);
+            body.appendChild(btns);
+          }
+          item.appendChild(body);
+          list.appendChild(item);
+        });
+      }
+      function startEditAlert(id) {
+        var a = null;
+        alerts.forEach(function (x) { if (x.id === id) a = x; });
+        if (!a) return;
+        editingAlertId = id;
+        $("alert-title").value = a.title;
+        $("alert-body").value = a.body;
+        $("alert-sev").value = a.sev;
+        $("alert-cancel-btn").classList.remove("hidden");
+        $("alert-title").focus();
+      }
+
+      /* ================= Admin ================= */
+      function renderStatusList() {
+        var box = $("status-list");
+        box.innerHTML = "";
+        ROUTES.forEach(function (r) {
+          var row = el("div", "status-row");
+          var name = el("div", "sr-name", r.num + " · " + r.op);
+          name.appendChild(el("span", null, "  " + r.stops[0] + " → " + r.stops[r.stops.length - 1]));
+          row.appendChild(name);
+          var sel = document.createElement("select");
+          ["Running", "Delayed", "Suspended"].forEach(function (s) {
+            var o = document.createElement("option");
+            o.value = s; o.textContent = statusLabel(s);
+            sel.appendChild(o);
+          });
+          sel.value = routeStatus(r);
+          sel.setAttribute("aria-label", r.num);
+          sel.addEventListener("change", function () {
+            if (!rateOk()) { showMsg($("alert-msg"), t("rateMsg"), true); sel.value = routeStatus(r); return; }
+            statusMap[r.id] = sel.value;
+            lsSet(LS.status, statusMap);
+            if (lastSearch) renderResults(findRoutes(lastSearch.from, lastSearch.to), lastSearch.from, lastSearch.to);
+          });
+          row.appendChild(sel);
+          box.appendChild(row);
+        });
+      }
+      function setAdminUI() {
+        $("admin-locked").classList.toggle("hidden", adminUnlocked);
+        $("admin-panel").classList.toggle("hidden", !adminUnlocked);
+        if (adminUnlocked) renderStatusList();
+        renderAlerts();
+      }
+
+      /* ================= Messages ================= */
+      function showMsg(node, text, isErr) {
+        node.textContent = text;
+        node.className = "form-msg" + (isErr ? " err" : " ok");
+      }
+
+      /* ================= Search flow ================= */
+      function runSearch(from, to) {
+        var msg = $("search-msg");
+        if (!from || !to || STOPS.indexOf(from) === -1 || STOPS.indexOf(to) === -1) { showMsg(msg, t("errPickStops"), true); return; }
+        if (from === to) { showMsg(msg, t("errSameStop"), true); return; }
+        if (!rateOk()) { showMsg(msg, t("rateMsg"), true); return; }
+        showMsg(msg, "", false);
+        $("from-stop").value = from;
+        $("to-stop").value = to;
+        lastSearch = { from: from, to: to };
+        recent = recent.filter(function (x) { return !(x.from === from && x.to === to); });
+        recent.unshift({ from: from, to: to });
+        recent = recent.slice(0, 6);
+        lsSet(LS.recent, recent);
+        renderHome();
+        renderResults(findRoutes(from, to), from, to);
+        $("results").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      /* ================= Language ================= */
+      function applyLang() {
+        document.documentElement.lang = lang === "en" || lang === "hinglish" ? "en" : lang;
+        document.querySelectorAll("[data-i18n]").forEach(function (n) {
+          n.textContent = t(n.getAttribute("data-i18n"));
+        });
+        document.querySelectorAll(".lang-switch button").forEach(function (b) {
+          b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang ? "true" : "false");
+        });
+        ["from-stop", "to-stop", "fare-from", "fare-to"].forEach(function (id) { fillStops($(id), true); });
+        renderHome();
+        renderAlerts();
+        if (adminUnlocked) renderStatusList();
+        if (lastSearch) renderResults(findRoutes(lastSearch.from, lastSearch.to), lastSearch.from, lastSearch.to);
+      }
+
+      /* ================= Wiring ================= */
+      document.addEventListener("DOMContentLoaded", function () {
+        ["from-stop", "to-stop", "fare-from", "fare-to"].forEach(function (id) { fillStops($(id), false); });
+        applyLang();
+        setAdminUI();
+
+        document.querySelectorAll(".lang-switch button").forEach(function (b) {
+          b.addEventListener("click", function () {
+            lang = b.getAttribute("data-lang");
+            lsSet(LS.lang, lang);
+            applyLang();
+          });
+        });
+
+        $("swap-btn").addEventListener("click", function () {
+          var f = $("from-stop").value;
+          $("from-stop").value = $("to-stop").value;
+          $("to-stop").value = f;
+        });
+
+        $("search-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          runSearch($("from-stop").value, $("to-stop").value);
+        });
+
+        /* Fare calculator */
+        var fareMode = "stops";
+        function setFareMode(mode) {
+          fareMode = mode;
+          $("fare-mode-stops").setAttribute("aria-pressed", mode === "stops" ? "true" : "false");
+          $("fare-mode-route").setAttribute("aria-pressed", mode === "route" ? "true" : "false");
+          $("fare-by-stops").classList.toggle("hidden", mode !== "stops");
+          $("fare-by-route").classList.toggle("hidden", mode !== "route");
+        }
+        $("fare-mode-stops").addEventListener("click", function () { setFareMode("stops"); });
+        $("fare-mode-route").addEventListener("click", function () { setFareMode("route"); });
+
+        $("fare-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var msg = $("fare-msg");
+          if (!rateOk()) { showMsg(msg, t("rateMsg"), true); return; }
+          var stops = null;
+          if (fareMode === "stops") {
+            var n = parseInt($("fare-stops").value, 10);
+            if (isNaN(n) || n < 1 || n > 40) { showMsg(msg, t("errStopsRange"), true); $("fare-result").classList.remove("show"); return; }
+            stops = n;
+          } else {
+            var f = $("fare-from").value, to = $("fare-to").value;
+            if (!f || !to) { showMsg(msg, t("errPickStops"), true); return; }
+            if (f === to) { showMsg(msg, t("errSameStop"), true); return; }
+            var ms = findRoutes(f, to);
+            if (!ms.length) { showMsg(msg, t("errNoDirectFare"), true); $("fare-result").classList.remove("show"); return; }
+            stops = ms[0].hops;
+          }
+          showMsg(msg, "", false);
+          var fare = fareForStops(stops);
+          $("fare-oneway").textContent = "₹" + fare;
+          $("fare-pass").textContent = "₹" + (fare * 40);
+          $("fare-stopcount").textContent = String(stops);
+          $("fare-result").classList.add("show");
+        });
+
+        /* PIN */
+        $("pin-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          if (!rateOk()) { $("pin-msg").textContent = t("rateMsg"); return; }
+          var pin = cleanText($("pin-input").value, 8);
+          if (pin === ADMIN_PIN) {
+            adminUnlocked = true;
+            try { sessionStorage.setItem("bussathi_admin", "1"); } catch (err) {}
+            $("pin-input").value = "";
+            $("pin-msg").textContent = "";
+            setAdminUI();
+          } else {
+            $("pin-msg").textContent = t("errPin");
+          }
+        });
+        $("lock-btn").addEventListener("click", function () {
+          adminUnlocked = false;
+          try { sessionStorage.removeItem("bussathi_admin"); } catch (err) {}
+          editingAlertId = null; pendingDeleteId = null;
+          setAdminUI();
+        });
+
+        /* Alert form */
+        $("alert-form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var msg = $("alert-msg");
+          if (!adminUnlocked) return;
+          if (!rateOk()) { showMsg(msg, t("rateMsg"), true); return; }
+          var title = cleanText($("alert-title").value, 90);
+          var body = cleanText($("alert-body").value, 320);
+          var sev = $("alert-sev").value;
+          if (["info", "warning", "disruption"].indexOf(sev) === -1) sev = "info";
+          if (!title || !body) { showMsg(msg, t("errAlertFields"), true); return; }
+          var todayStr = new Date().toISOString().slice(0, 10);
+          if (editingAlertId) {
+            alerts.forEach(function (a) { if (a.id === editingAlertId) { a.title = title; a.body = body; a.sev = sev; a.date = todayStr; } });
+            editingAlertId = null;
+            $("alert-cancel-btn").classList.add("hidden");
+          } else {
+            alerts.unshift({ id: "a" + Date.now(), sev: sev, title: title, body: body, date: todayStr });
+          }
+          lsSet(LS.alerts, alerts);
+          $("alert-title").value = ""; $("alert-body").value = ""; $("alert-sev").value = "info";
+          showMsg(msg, t("savedMsg"), false);
+          renderAlerts();
+        });
+        $("alert-cancel-btn").addEventListener("click", function () {
+          editingAlertId = null;
+          $("alert-title").value = ""; $("alert-body").value = ""; $("alert-sev").value = "info";
+          $("alert-cancel-btn").classList.add("hidden");
+        });
+
+        /* Keep "next bus" chips fresh */
+        setInterval(function () {
+          if (!lastSearch) return;
+          var matches = findRoutes(lastSearch.from, lastSearch.to);
+          document.querySelectorAll("[data-nextbus]").forEach(function (node) {
+            var m = null;
+            matches.forEach(function (x) { if (x.route.id === node.getAttribute("data-nextbus")) m = x; });
+            if (m) fillNextBus(node, m, routeStatus(m.route));
+          });
+        }, 30000);
+      });
+    </script>
+  </body>
+</html>
